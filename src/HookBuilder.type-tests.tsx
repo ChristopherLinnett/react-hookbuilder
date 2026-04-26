@@ -12,9 +12,8 @@ import { useState, type Dispatch, type ReactNode, type SetStateAction } from "re
 import { HookBuilder, type HookBuilderProps } from "./HookBuilder";
 
 // `true` when key K is optional on type T (no value assignable when omitted).
-type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
-  ? true
-  : false;
+type IsOptional<T, K extends keyof T> =
+  Record<string, never> extends Pick<T, K> ? true : false;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. No-arg hook → `args` is optional and (if present) the empty tuple.
@@ -31,7 +30,11 @@ type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
 
   // Both call sites compile.
   void (<HookBuilder hook={useGreeting}>{(g) => g}</HookBuilder>);
-  void (<HookBuilder hook={useGreeting} args={[]}>{(g) => g}</HookBuilder>);
+  void (
+    <HookBuilder hook={useGreeting} args={[]}>
+      {(g) => g}
+    </HookBuilder>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -44,13 +47,23 @@ type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
   expectTypeOf<P["args"]>().toEqualTypeOf<[number]>();
   expectTypeOf<P["children"]>().toEqualTypeOf<(result: number) => ReactNode>();
 
-  void (<HookBuilder hook={useDoubled} args={[3]}>{(v) => v}</HookBuilder>);
+  void (
+    <HookBuilder hook={useDoubled} args={[3]}>
+      {(v) => v}
+    </HookBuilder>
+  );
 
   // @ts-expect-error — `args` is required when the hook has required parameters.
   void (<HookBuilder hook={useDoubled}>{(v) => v}</HookBuilder>);
 
-  // @ts-expect-error — `args` element type must match the hook's parameter type.
-  void (<HookBuilder hook={useDoubled} args={["3"]}>{(v) => v}</HookBuilder>);
+  void (
+    (
+      // @ts-expect-error — `args` element type must match the hook's parameter type.
+      <HookBuilder hook={useDoubled} args={["3"]}>
+        {(v) => v}
+      </HookBuilder>
+    )
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -65,8 +78,16 @@ type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
   expectTypeOf<IsOptional<P, "args">>().toEqualTypeOf<true>();
 
   void (<HookBuilder hook={useMaybeCount}>{(v) => v}</HookBuilder>);
-  void (<HookBuilder hook={useMaybeCount} args={[]}>{(v) => v}</HookBuilder>);
-  void (<HookBuilder hook={useMaybeCount} args={[7]}>{(v) => v}</HookBuilder>);
+  void (
+    <HookBuilder hook={useMaybeCount} args={[]}>
+      {(v) => v}
+    </HookBuilder>
+  );
+  void (
+    <HookBuilder hook={useMaybeCount} args={[7]}>
+      {(v) => v}
+    </HookBuilder>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -100,10 +121,20 @@ type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
   // Specifically NOT widened to a union array.
   expectTypeOf<P["args"]>().not.toEqualTypeOf<(string | number)[]>();
 
-  void (<HookBuilder hook={usePair} args={["x", 1]}>{(t) => t.join("-")}</HookBuilder>);
+  void (
+    <HookBuilder hook={usePair} args={["x", 1]}>
+      {(t) => t.join("-")}
+    </HookBuilder>
+  );
 
-  // @ts-expect-error — wrong slot order is rejected.
-  void (<HookBuilder hook={usePair} args={[1, "x"]}>{(t) => t.join("-")}</HookBuilder>);
+  void (
+    (
+      // @ts-expect-error — wrong slot order is rejected.
+      <HookBuilder hook={usePair} args={[1, "x"]}>
+        {(t) => t.join("-")}
+      </HookBuilder>
+    )
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -164,7 +195,10 @@ type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
   // Body is a stub — this file is compile-only and never executes. The
   // fetcher is referenced via `void` purely so the parameter doesn't read
   // as unfinished work.
-  function useResource<T>(fetcher: () => Promise<T>): { data: T | null; loading: boolean } {
+  function useResource<T>(fetcher: () => Promise<T>): {
+    data: T | null;
+    loading: boolean;
+  } {
     void fetcher;
     return { data: null, loading: true };
   }
@@ -228,8 +262,12 @@ type IsOptional<T, K extends keyof T> = Record<string, never> extends Pick<T, K>
     <HookBuilder hook={useDisclosure} args={[false]}>
       {({ isOpen, open, close, setLabel }) => (
         <>
-          <button onClick={open} disabled={isOpen}>open</button>
-          <button onClick={close} disabled={!isOpen}>close</button>
+          <button onClick={open} disabled={isOpen}>
+            open
+          </button>
+          <button onClick={close} disabled={!isOpen}>
+            close
+          </button>
           <button onClick={() => setLabel("ready")}>label</button>
         </>
       )}

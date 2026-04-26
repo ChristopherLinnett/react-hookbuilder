@@ -8,9 +8,7 @@ describe("HookBuilder", () => {
     const useGreeting = (): string => "hello";
 
     render(
-      <HookBuilder hook={useGreeting}>
-        {(greeting) => <p>{greeting}</p>}
-      </HookBuilder>,
+      <HookBuilder hook={useGreeting}>{(greeting) => <p>{greeting}</p>}</HookBuilder>,
     );
 
     expect(screen.getByText("hello")).toBeInTheDocument();

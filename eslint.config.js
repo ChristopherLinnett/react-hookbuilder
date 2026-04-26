@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import prettier from "eslint-config-prettier/flat";
 import globals from "globals";
 
 export default tseslint.config(
@@ -50,4 +51,7 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-expressions": "off",
     },
   },
+  // Disable any stylistic rules that would conflict with Prettier. Must
+  // come last so it overrides earlier rule blocks.
+  prettier,
 );

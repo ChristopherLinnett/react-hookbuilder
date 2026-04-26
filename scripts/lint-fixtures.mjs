@@ -5,11 +5,10 @@
 
 import { spawnSync } from "node:child_process";
 
-const result = spawnSync(
-  "npx",
-  ["eslint", "--no-ignore", "src/__lint__/fails.tsx"],
-  { stdio: "inherit", shell: false },
-);
+const result = spawnSync("npx", ["eslint", "--no-ignore", "src/__lint__/fails.tsx"], {
+  stdio: "inherit",
+  shell: false,
+});
 
 if (result.status === 0) {
   console.error(

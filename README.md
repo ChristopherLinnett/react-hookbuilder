@@ -7,12 +7,12 @@ import { HookBuilder } from "react-hookbuilder";
 
 <HookBuilder hook={useCurrentTime}>
   {(currentTime) => <p>The current time is {currentTime}</p>}
-</HookBuilder>
+</HookBuilder>;
 ```
 
 ## Why
 
-You sometimes want to call a hook **only** when a particular subtree renders, scope its result locally to avoid re-rendering an entire parent, or call a hook *per item* in a list — none of which is possible if the hook is invoked at the parent level. `HookBuilder` lets you pass a hook *reference* (not its invocation) and runs it inside its own component, where the rules of hooks are honoured.
+You sometimes want to call a hook **only** when a particular subtree renders, scope its result locally to avoid re-rendering an entire parent, or call a hook _per item_ in a list — none of which is possible if the hook is invoked at the parent level. `HookBuilder` lets you pass a hook _reference_ (not its invocation) and runs it inside its own component, where the rules of hooks are honoured.
 
 ## Features
 
@@ -36,7 +36,7 @@ function useDoubled(n: number): number {
 
 <HookBuilder hook={useDoubled} args={[21]}>
   {(value) => <p>{value}</p>}
-</HookBuilder>
+</HookBuilder>;
 ```
 
 Hooks that return objects mixing values and methods work the same way — destructure them in `children` and the methods keep their full type signatures:
@@ -57,7 +57,7 @@ function useDisclosure(initialOpen: boolean) {
   {({ isOpen, open, close }) => (
     <button onClick={isOpen ? close : open}>{isOpen ? "Close" : "Open"}</button>
   )}
-</HookBuilder>
+</HookBuilder>;
 ```
 
 ## Type-system caveats

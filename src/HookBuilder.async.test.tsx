@@ -5,9 +5,10 @@ import { HookBuilder } from "./HookBuilder";
 
 // Test fixture: a generic async hook representative of useSWR / useQuery
 // behaviour without pulling in either dependency.
-function useAsyncResource<T>(
-  promiseFactory: () => Promise<T>,
-): { data: T | null; loading: boolean } {
+function useAsyncResource<T>(promiseFactory: () => Promise<T>): {
+  data: T | null;
+  loading: boolean;
+} {
   const [state, setState] = useState<{ data: T | null; loading: boolean }>({
     data: null,
     loading: true,

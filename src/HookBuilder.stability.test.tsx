@@ -30,9 +30,7 @@ describe("HookBuilder stability", () => {
         <>
           <button onClick={() => setTick((t) => t + 1)}>tick:{tick}</button>
           <HookBuilder hook={useTrackedCounter} args={[10]}>
-            {({ count, increment }) => (
-              <button onClick={increment}>count:{count}</button>
-            )}
+            {({ count, increment }) => <button onClick={increment}>count:{count}</button>}
           </HookBuilder>
         </>
       );
@@ -71,9 +69,7 @@ describe("HookBuilder stability", () => {
             {(s) => <p>{s}</p>}
           </HookBuilder>
           <HookBuilder hook={useCounter} args={[0]}>
-            {({ count, increment }) => (
-              <button onClick={increment}>count:{count}</button>
-            )}
+            {({ count, increment }) => <button onClick={increment}>count:{count}</button>}
           </HookBuilder>
         </>
       );
