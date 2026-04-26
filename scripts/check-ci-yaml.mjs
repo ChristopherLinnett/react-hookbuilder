@@ -61,7 +61,13 @@ export function checkCIYaml() {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Cross-platform direct-execution guard: compare the resolved filesystem
+// paths rather than stringly comparing `file://${argv[1]}`, which never
+// matches on Windows (different path separators + URL escaping).
+if (
+  process.argv[1] &&
+  resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])
+) {
   try {
     const summary = checkCIYaml();
     console.log(

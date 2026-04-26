@@ -14,22 +14,17 @@ function useCounter(initial: number) {
 const useDoubled = (n: number) => n * 2;
 
 describe("HookBuilder stability", () => {
-  it("preserves wrapped hook state across parent re-renders despite fresh args arrays", () => {
-    // The args array literal is reconstructed on every parent render, so
-    // referential inequality of `args` cannot be what triggers a remount.
-    // Track the array references the hook actually sees as a side check.
-    const seenArgs: Array<readonly [number]> = [];
-    const useTrackedCounter = (initial: number) => {
-      seenArgs.push([initial] as const);
-      return useCounter(initial);
-    };
-
+  it("preserves wrapped hook state across parent re-renders", () => {
+    // `args={[10]}` is an inline literal: JSX reconstructs the array on
+    // every parent render, so `args` is referentially unequal across
+    // renders by construction. If HookBuilder remounted on args identity
+    // change, the counter would reset and the final assertion would fail.
     function Parent() {
       const [tick, setTick] = useState(0);
       return (
         <>
           <button onClick={() => setTick((t) => t + 1)}>tick:{tick}</button>
-          <HookBuilder hook={useTrackedCounter} args={[10]}>
+          <HookBuilder hook={useCounter} args={[10]}>
             {({ count, increment }) => <button onClick={increment}>count:{count}</button>}
           </HookBuilder>
         </>
@@ -44,17 +39,11 @@ describe("HookBuilder stability", () => {
     fireEvent.click(countButton);
     expect(countButton).toHaveTextContent("count:12");
 
-    // Force parent re-renders via unrelated state.
+    // Force parent re-renders via unrelated state — fresh args array each time.
     fireEvent.click(tickButton);
     fireEvent.click(tickButton);
 
-    // State preserved despite the parent re-rendering twice.
     expect(countButton).toHaveTextContent("count:12");
-
-    // And the `seenArgs` check confirms the hook saw multiple distinct
-    // array references over its lifetime — proves we tested the harder case.
-    expect(seenArgs.length).toBeGreaterThanOrEqual(3);
-    expect(seenArgs[0]).not.toBe(seenArgs[seenArgs.length - 1]);
   });
 
   it("does not re-invoke a wrapped hook when an unrelated sibling re-renders", () => {

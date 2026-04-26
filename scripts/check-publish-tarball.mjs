@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Final publish gate: runs `npm pack --dry-run --json` and asserts the
-// resulting tarball contains exactly the public surface and nothing
-// internal. Any drift (e.g. `files` field accidentally widened, a stray
-// build artefact picked up) fails before the real publish.
+// resulting tarball contains EXACTLY the public surface and nothing else.
+// Strategy is allowlist-based: every path in the tarball must either be a
+// required entry or match an explicitly-allowed extra pattern (currently
+// just sourcemaps). Anything unrecognised fails the gate.
 
 import { spawnSync } from "node:child_process";
 
@@ -17,22 +18,10 @@ const requiredEntries = [
   "dist/index.d.ts",
 ];
 
-const forbiddenPatterns = [
-  /^src\//,
-  /^example\//,
-  /^node_modules\//,
-  /\.test\.[jt]sx?$/,
-  /\.type-tests\.[jt]sx?$/,
-  /^tsconfig.*\.json$/,
-  /^vite\.config\./,
-  /^vitest\.config\./,
-  /^eslint\.config\./,
-  /^\.prettierrc/,
-  /^\.prettierignore$/,
-  /^\.github\//,
-  /^scripts\//,
-  /^\.gitignore$/,
-];
+// Patterns for files that are allowed in the tarball but not required.
+// Keep this list small and explicit; widening it is the same gravity as
+// adding a new public artefact.
+const allowedExtraPatterns = [/^dist\/.+\.map$/];
 
 const proc = spawnSync("npm", ["pack", "--dry-run", "--json"], {
   encoding: "utf8",
@@ -57,11 +46,9 @@ for (const required of requiredEntries) {
 }
 
 for (const path of paths) {
-  for (const pattern of forbiddenPatterns) {
-    if (pattern.test(path)) {
-      failures.push(`tarball includes forbidden entry: ${path} (matches ${pattern})`);
-    }
-  }
+  if (requiredEntries.includes(path)) continue;
+  if (allowedExtraPatterns.some((pattern) => pattern.test(path))) continue;
+  failures.push(`tarball includes unexpected entry: ${path} (not in allowlist)`);
 }
 
 if (packed.unpackedSize > MAX_UNPACKED_BYTES) {
