@@ -18,7 +18,7 @@ describe("HookBuilder stability", () => {
     // The args array literal is reconstructed on every parent render, so
     // referential inequality of `args` cannot be what triggers a remount.
     // Track the array references the hook actually sees as a side check.
-    const seenArgs: ReadonlyArray<readonly [number]> = [];
+    const seenArgs: Array<readonly [number]> = [];
     const useTrackedCounter = (initial: number) => {
       seenArgs.push([initial] as const);
       return useCounter(initial);

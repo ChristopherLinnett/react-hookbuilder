@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.100.5",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-hookbuilder": "file:.."
