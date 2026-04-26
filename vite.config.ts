@@ -8,7 +8,13 @@ export default defineConfig({
     react(),
     dts({
       include: ["src"],
-      exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/setupTests.ts"],
+      exclude: [
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx",
+        "src/**/*.type-tests.ts",
+        "src/**/*.type-tests.tsx",
+        "src/setupTests.ts",
+      ],
       rollupTypes: true,
     }),
   ],
