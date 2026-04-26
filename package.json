@@ -31,6 +31,8 @@
     "format:check": "prettier --check .",
     "meta:check": "node scripts/check-package-meta.mjs",
     "verify": "npm run typecheck && npm run lint && npm run lint:fixtures && npm run format:check && npm test && npm run build && npm run meta:check && node scripts/verify-dist.mjs",
+    "publish:check": "npm run verify && node scripts/check-publish-tarball.mjs",
+    "prepublishOnly": "npm run publish:check",
     "ci:local": "npm run verify && npm --prefix example ci && npm --prefix example run build",
     "example": "npm --prefix example run dev"
   },

@@ -112,6 +112,16 @@ npm test
 npm run example   # runs the playground app under example/
 ```
 
+## Publish
+
+`prepublishOnly` runs `npm run publish:check` (which is `npm run verify` plus a tarball check). The tarball check asserts the `.tgz` contains exactly `dist/`, `README.md`, `LICENSE`, and `package.json`, and that the unpacked size is under 50 KB. A regression to the `files` field, an accidentally-committed build artefact, or a stray internal file in the tarball will fail the publish locally before it can ship.
+
+To preview what would be published:
+
+```sh
+npm pack --dry-run
+```
+
 ## License
 
 MIT
