@@ -39,6 +39,71 @@ function useDoubled(n: number): number {
 </HookBuilder>
 ```
 
+Hooks that return objects mixing values and methods work the same way — destructure them in `children` and the methods keep their full type signatures:
+
+```tsx
+import { useState } from "react";
+
+function useDisclosure(initialOpen: boolean) {
+  const [isOpen, setIsOpen] = useState(initialOpen);
+  return {
+    isOpen,
+    open: () => setIsOpen(true),
+    close: () => setIsOpen(false),
+  };
+}
+
+<HookBuilder hook={useDisclosure} args={[false]}>
+  {({ isOpen, open, close }) => (
+    <button onClick={isOpen ? close : open}>{isOpen ? "Close" : "Open"}</button>
+  )}
+</HookBuilder>
+```
+
+## Type-system caveats
+
+Two TypeScript limitations affect how some hooks must be passed to `HookBuilder`. Both have a one-line workaround.
+
+### 1. Overloaded hooks
+
+`Parameters<H>` and `ReturnType<H>` see only the **last declared overload** of a function — earlier overloads are invisible. `useState` is the canonical example: its last overload is the no-arg variant, so passing it directly widens the children payload to `unknown`.
+
+```tsx
+// ❌ Direct — children receives [unknown, Dispatch<SetStateAction<unknown>>]
+<HookBuilder hook={useState}>{...}</HookBuilder>
+
+// ✅ Wrapper — pin the instantiation in a regular hook
+const useCounter = () => useState<number>(0);
+
+<HookBuilder hook={useCounter}>
+  {([count, setCount]) => (
+    <button onClick={() => setCount(count + 1)}>{count}</button>
+  )}
+</HookBuilder>
+```
+
+If you can't add a wrapper, cast the prop instead: `hook={useState as (init: number) => [number, Dispatch<SetStateAction<number>>]}`.
+
+### 2. Generic hooks (e.g. TanStack Query)
+
+`HookBuilder` does not forward type parameters, so a generic hook passed directly resolves `T` to its default (often `unknown`). Wrap the hook at the desired instantiation:
+
+```tsx
+// ❌ Direct — query.data is typed as unknown
+<HookBuilder hook={useQuery} args={[{ queryKey: ["user"], queryFn: fetchUser }]}>
+  {(query) => ...}
+</HookBuilder>
+
+// ✅ Wrapper — pin TData in a regular hook
+const useUserQuery = () => useQuery<User>({ queryKey: ["user"], queryFn: fetchUser });
+
+<HookBuilder hook={useUserQuery}>
+  {(query) => query.isLoading ? <Spinner /> : <p>{query.data?.name}</p>}
+</HookBuilder>
+```
+
+The wrapper is generally preferable to a cast — it gives the hook a clear name at the consumer's call site and makes it reusable.
+
 ## Develop
 
 ```sh
